@@ -4,103 +4,107 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin - Ardell Shop</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supaya halaman admin tidak muncul di Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body id="admin-body" class="bg-gray-100 text-gray-800 font-sans hidden">
 
-  <!-- Header Admin -->
-  <header class="bg-slate-800 text-white p-4 shadow-md">
-    <div class="max-w-4xl mx-auto flex justify-between items-center">
-      <h1 class="text-xl font-bold">Panel Admin Ardell Shop</h1>
-      <a href="index.html" target="_blank" class="text-xs bg-pink-600 hover:bg-pink-700 text-white px-3 py-1.5 rounded-lg transition">
-        Lihat Web Utama ↗
-      </a>
+<body>
+
+  <!-- Header -->
+  <header class="header-admin">
+    <div class="container">
+      <h1>Panel Admin Ardell Shop</h1>
+      <div class="kanan">
+        <a href="index.html" target="_blank" class="btn btn-pink">Lihat Web Utama ↗</a>
+        <button id="btn-keluar" class="btn btn-merah hidden">Keluar</button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto p-4 grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+  <main class="container">
 
-    <!-- Form Tambah Produk -->
-    <section class="bg-white p-5 rounded-lg shadow-sm border border-gray-200 md:col-span-1">
-      <h2 class="text-lg font-bold mb-4 text-gray-900 border-b pb-2">Tambah Produk Baru</h2>
-
-      <form id="form-produk" class="flex flex-col gap-3">
-        <!-- Nama Produk -->
+    <!-- ===== BAGIAN LOGIN (tampil kalau belum login) ===== -->
+    <section id="bagian-login" class="kotak kotak-login hidden">
+      <h2>Login Admin</h2>
+      <form id="form-login" class="form">
         <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Produk *</label>
-          <input type="text" id="nama" placeholder="Contoh: Bra Seamless Katun" required class="w-full border rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+          <label for="email">Email</label>
+          <input type="email" id="email" required autocomplete="username">
         </div>
-
-        <!-- Dropdown Kategori -->
         <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Kategori Produk *</label>
-          <select id="kategori" required class="w-full border rounded p-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-500">
-            <option value="BRA">BRA</option>
-            <option value="CD">CD (Celana Dalam)</option>
-            <option value="KORSET">KORSET</option>
-          </select>
+          <label for="password">Password</label>
+          <input type="password" id="password" required autocomplete="current-password">
         </div>
-
-        <!-- Harga -->
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Harga (Rp) *</label>
-          <input type="number" id="harga" placeholder="Contoh: 45000" required class="w-full border rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
-        </div>
-
-        <!-- Deskripsi -->
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Deskripsi Singkat</label>
-          <textarea id="deskripsi" rows="2" placeholder="Contoh: Bahan adem, tanpa kawat" class="w-full border rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
-        </div>
-
-        <!-- Upload Foto Produk dari Galeri -->
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Foto Produk (Pilih dari Galeri) *</label>
-          <input type="file" id="gambarFile" accept="image/*" required class="w-full border rounded p-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-500 cursor-pointer">
-        </div>
-
-        <!-- URL Shopee -->
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Link Shopee (Opsional)</label>
-          <input type="url" id="shopeeUrl" placeholder="https://shopee.co.id/..." class="w-full border rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
-        </div>
-
-        <!-- Tombol Submit -->
-        <button type="submit" id="btn-simpan" class="bg-pink-600 hover:bg-pink-700 text-white font-bold py-2 px-4 rounded-lg text-sm mt-2 transition">
-          + Simpan Produk
-        </button>
+        <p id="pesan-login" class="pesan-error"></p>
+        <button type="submit" id="btn-masuk" class="btn btn-pink">Masuk</button>
       </form>
     </section>
 
-    <!-- Daftar Produk yang Sudah Ada -->
-    <section class="bg-white p-5 rounded-lg shadow-sm border border-gray-200 md:col-span-2">
-      <h2 class="text-lg font-bold mb-4 text-gray-900 border-b pb-2">Daftar Produk Aktif</h2>
-      <div id="daftar-admin" class="flex flex-col gap-3">
-        <p class="text-gray-400 text-sm italic">Memuat daftar produk...</p>
-      </div>
-    </section>
+    <!-- ===== BAGIAN PANEL (tampil kalau sudah login) ===== -->
+    <div id="bagian-panel" class="panel hidden">
 
+      <!-- Form tambah produk -->
+      <section class="kotak">
+        <h2>Tambah Produk Baru</h2>
+
+        <form id="form-produk" class="form">
+          <div>
+            <label for="nama">Nama Produk *</label>
+            <input type="text" id="nama" placeholder="Contoh: Bra Seamless Katun" required>
+          </div>
+
+          <div>
+            <label for="kategori">Kategori Produk *</label>
+            <select id="kategori" required>
+              <option value="BRA">BRA</option>
+              <option value="CD">CD (Celana Dalam)</option>
+              <option value="KORSET">KORSET</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="harga">Harga (Rp) *</label>
+            <input type="number" id="harga" placeholder="Contoh: 45000" min="0" required>
+          </div>
+
+          <div>
+            <label for="deskripsi">Deskripsi Singkat</label>
+            <textarea id="deskripsi" rows="2" placeholder="Contoh: Bahan adem, tanpa kawat"></textarea>
+          </div>
+
+          <div>
+            <label for="gambarFile">Foto Produk (Pilih dari Galeri) *</label>
+            <input type="file" id="gambarFile" accept="image/*" required>
+          </div>
+
+          <div>
+            <label for="shopeeUrl">Link Shopee (Opsional)</label>
+            <input type="url" id="shopeeUrl" placeholder="https://shopee.co.id/...">
+          </div>
+
+          <button type="submit" id="btn-simpan" class="btn btn-pink">+ Simpan Produk</button>
+        </form>
+      </section>
+
+      <!-- Daftar produk -->
+      <section class="kotak">
+        <h2>Daftar Produk Aktif</h2>
+        <div id="daftar-admin" class="daftar-admin">
+          <p class="pesan-grid">Memuat daftar produk...</p>
+        </div>
+      </section>
+
+    </div>
   </main>
 
-  <!-- Script Password Admin -->
-  <script>
-    const PASSWORD_ADMIN = "1978"; // UBAH PASSWORD KAMU DI SINI
 
-    const passInput = prompt("Masukkan Password Admin:");
-
-    if (passInput !== PASSWORD_ADMIN) {
-      alert("Password salah! Anda tidak memiliki akses.");
-      window.location.href = "index.html";
-    } else {
-      document.getElementById("admin-body").classList.remove("hidden");
-    }
-  </script>
-
-  <!-- Script Firebase Integration & Storage -->
+  <!-- ================= JAVASCRIPT ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyArnm0DSkxrWCWU_nvdwy8slXAuEiAVYOs",
@@ -114,19 +118,81 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const storage = getStorage(app);
+    const auth = getAuth(app);
 
+    // Ambil elemen HTML yang akan dipakai
+    const bagianLogin = document.getElementById("bagian-login");
+    const bagianPanel = document.getElementById("bagian-panel");
+    const btnKeluar = document.getElementById("btn-keluar");
+    const formLogin = document.getElementById("form-login");
+    const pesanLogin = document.getElementById("pesan-login");
     const form = document.getElementById("form-produk");
     const daftarAdminEl = document.getElementById("daftar-admin");
 
-    // 1. Fungsi Tambah Produk + Upload Foto ke Firebase Storage
+    // Mengubah karakter berbahaya jadi aman sebelum dimasukkan ke HTML
+    function aman(teks) {
+      const div = document.createElement("div");
+      div.textContent = teks ?? "";
+      return div.innerHTML.replace(/"/g, "&quot;");
+    }
+
+
+    // ============ 1. LOGIN / LOGOUT ============
+
+    // Firebase otomatis memanggil fungsi ini saat status login berubah
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // Sudah login: tampilkan panel
+        bagianLogin.classList.add("hidden");
+        bagianPanel.classList.remove("hidden");
+        btnKeluar.classList.remove("hidden");
+        muatProdukAdmin();
+      } else {
+        // Belum login: tampilkan form login
+        bagianLogin.classList.remove("hidden");
+        bagianPanel.classList.add("hidden");
+        btnKeluar.classList.add("hidden");
+      }
+    });
+
+    formLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btnMasuk = document.getElementById("btn-masuk");
+      pesanLogin.textContent = "";
+      btnMasuk.disabled = true;
+      btnMasuk.innerText = "Memeriksa...";
+
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value,
+          document.getElementById("password").value
+        );
+        formLogin.reset();
+      } catch (error) {
+        console.error("Gagal login:", error.code);
+        pesanLogin.textContent = "Email atau password salah.";
+      } finally {
+        btnMasuk.disabled = false;
+        btnMasuk.innerText = "Masuk";
+      }
+    });
+
+    btnKeluar.addEventListener("click", () => signOut(auth));
+
+
+    // ============ 2. TAMBAH PRODUK + UPLOAD FOTO ============
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const btnSimpan = document.getElementById("btn-simpan");
-      const fileInput = document.getElementById("gambarFile");
-      const file = fileInput.files[0];
+      const file = document.getElementById("gambarFile").files[0];
 
       if (!file) {
         alert("Silakan pilih foto produk terlebih dahulu!");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Ukuran foto maksimal 5 MB.");
         return;
       }
 
@@ -134,96 +200,102 @@
       btnSimpan.disabled = true;
 
       try {
-        // A. Upload file foto ke Firebase Storage
-        const namaFileUnik = Date.now() + "_" + file.name;
-        const storageRef = ref(storage, "produk/" + namaFileUnik);
+        // A. Upload foto ke Firebase Storage
+        const namaBersih = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const gambarPath = "produk/" + Date.now() + "_" + namaBersih;
+        const storageRef = ref(storage, gambarPath);
         await uploadBytes(storageRef, file);
 
-        // B. Ambil URL foto yang berhasil di-upload
+        // B. Ambil URL foto
         const gambarUrl = await getDownloadURL(storageRef);
 
-        // C. Simpan data ke Firestore Database
-        const produkBaru = {
+        // C. Simpan data ke Firestore
+        await addDoc(collection(db, "produk"), {
           nama: document.getElementById("nama").value,
           kategori: document.getElementById("kategori").value,
           harga: Number(document.getElementById("harga").value),
           deskripsi: document.getElementById("deskripsi").value,
           gambarUrl: gambarUrl,
+          gambarPath: gambarPath,   // disimpan supaya fotonya bisa ikut dihapus nanti
           shopeeUrl: document.getElementById("shopeeUrl").value,
           createdAt: new Date()
-        };
+        });
 
-        await addDoc(collection(db, "produk"), produkBaru);
         alert("Berhasil menambah produk!");
         form.reset();
         muatProdukAdmin();
       } catch (error) {
         console.error("Gagal simpan:", error);
-        alert("Gagal menyimpan produk. Pastikan jaringan lancar!");
+        alert("Gagal menyimpan produk. Pastikan jaringan lancar dan kamu sudah login!");
       } finally {
         btnSimpan.innerText = "+ Simpan Produk";
         btnSimpan.disabled = false;
       }
     });
 
-    // 2. Fungsi Ambil & Tampilkan Produk di Admin
-    async function muatProdukAdmin() {
-      daftarAdminEl.innerHTML = `<p class="text-gray-400 text-sm italic">Memuat data...</p>`;
-      try {
-        const querySnapshot = await getDocs(collection(db, "produk"));
-        daftarAdminEl.innerHTML = "";
 
-        if (querySnapshot.empty) {
-          daftarAdminEl.innerHTML = `<p class="text-gray-400 text-sm italic">Belum ada produk tersimpan.</p>`;
+    // ============ 3. TAMPILKAN DAFTAR PRODUK ============
+    async function muatProdukAdmin() {
+      daftarAdminEl.innerHTML = `<p class="pesan-grid">Memuat data...</p>`;
+      try {
+        const hasil = await getDocs(collection(db, "produk"));
+
+        if (hasil.empty) {
+          daftarAdminEl.innerHTML = `<p class="pesan-grid">Belum ada produk tersimpan.</p>`;
           return;
         }
 
-        querySnapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          const hargaFormatted = Number(data.harga || 0).toLocaleString("id-ID");
-
-          const itemHtml = `
-            <div class="flex items-center justify-between border p-3 rounded-lg bg-gray-50">
-              <div class="flex items-center gap-3">
-                <img src="${data.gambarUrl}" class="w-12 h-12 object-cover rounded border bg-white" alt="thumb">
+        let html = "";
+        hasil.forEach((d) => {
+          const data = d.data();
+          const harga = Number(data.harga || 0).toLocaleString("id-ID");
+          html += `
+            <div class="item-admin">
+              <div class="info">
+                <img src="${aman(data.gambarUrl)}" alt="thumb">
                 <div>
-                  <h4 class="font-bold text-sm text-gray-900">${data.nama}</h4>
-                  <p class="text-xs text-gray-500">
-                    <span class="bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-semibold text-[10px]">${data.kategori}</span>
-                    • Rp ${hargaFormatted}
+                  <h4>${aman(data.nama)}</h4>
+                  <p class="detail">
+                    <span class="tag-kategori">${aman(data.kategori)}</span>
+                    • Rp ${harga}
                   </p>
                 </div>
               </div>
-              <button onclick="hapusProduk('${docSnap.id}')" class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded transition font-medium">
-                Hapus
-              </button>
+              <button class="btn btn-merah btn-hapus" data-id="${aman(d.id)}" data-path="${aman(data.gambarPath || "")}">Hapus</button>
             </div>
           `;
-          daftarAdminEl.innerHTML += itemHtml;
         });
+        daftarAdminEl.innerHTML = html;
 
       } catch (error) {
         console.error("Gagal muat data admin:", error);
-        daftarAdminEl.innerHTML = `<p class="text-red-500 text-sm">Gagal memuat produk.</p>`;
+        daftarAdminEl.innerHTML = `<p class="pesan-grid error">Gagal memuat produk.</p>`;
       }
     }
 
-    // 3. Fungsi Hapus Produk
-    window.hapusProduk = async function(id) {
-      if (confirm("Yakin ingin menghapus produk ini?")) {
-        try {
-          await deleteDoc(doc(db, "produk", id));
-          alert("Produk berhasil dihapus!");
-          muatProdukAdmin();
-        } catch (error) {
-          console.error("Gagal hapus:", error);
-          alert("Gagal menghapus produk.");
-        }
-      }
-    };
 
-    // Jalankan saat halaman dibuka
-    muatProdukAdmin();
+    // ============ 4. HAPUS PRODUK ============
+    // Satu pendengar klik untuk semua tombol "Hapus" (event delegation)
+    daftarAdminEl.addEventListener("click", async (e) => {
+      const tombol = e.target.closest(".btn-hapus");
+      if (!tombol) return;
+      if (!confirm("Yakin ingin menghapus produk ini?")) return;
+
+      try {
+        await deleteDoc(doc(db, "produk", tombol.dataset.id));
+
+        // Hapus juga fotonya (kalau ada). Kalau gagal, tidak apa-apa.
+        if (tombol.dataset.path) {
+          try { await deleteObject(ref(storage, tombol.dataset.path)); } catch (_) {}
+        }
+
+        alert("Produk berhasil dihapus!");
+        muatProdukAdmin();
+      } catch (error) {
+        console.error("Gagal hapus:", error);
+        alert("Gagal menghapus produk.");
+      }
+    });
   </script>
 </body>
 </html>
