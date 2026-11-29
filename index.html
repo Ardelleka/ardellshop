@@ -3,75 +3,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ardell Shop - Pakaian Dalam & Shapewear</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Ardell Shop - Pakaian Dalam &amp; Shapewear</title>
+  <!-- Deskripsi ini yang tampil di hasil pencarian Google -->
+  <meta name="description" content="Ardell Shop - katalog online pakaian dalam, bra, celana dalam, dan korset nyaman dengan harga terjangkau. Lawang, Malang.">
+
+  <!-- Satu-satunya file CSS: style.css -->
+  <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="bg-gray-50 text-gray-800 font-sans">
+<body>
 
   <!-- Header -->
-  <header class="bg-pink-600 text-white p-4 shadow-md sticky top-0 z-10">
-    <div class="max-w-4xl mx-auto flex justify-between items-center">
-      <h1 class="text-xl font-bold tracking-wide">Ardell Shop</h1>
-      <span class="text-xs bg-pink-700 px-2 py-1 rounded-full">Katalog Online</span>
+  <header class="header-toko">
+    <div class="container">
+      <h1>Ardell Shop</h1>
+      <span class="badge">Katalog Online</span>
     </div>
   </header>
 
-  <!-- Banner Hero -->
-  <section class="bg-pink-100 p-6 text-center border-b border-pink-200">
-    <h2 class="text-2xl font-bold text-pink-700">Koleksi Pakaian Dalam Nyaman</h2>
-    <p class="text-sm text-gray-600 mt-1">Bahan adem, berkualitas, dan harga terjangkau!</p>
+  <!-- Banner -->
+  <section class="banner">
+    <h2>Koleksi Pakaian Dalam Nyaman</h2>
+    <p>Bahan adem, berkualitas, dan harga terjangkau!</p>
   </section>
 
-  <!-- Tombol Kategori Produk -->
-  <section class="max-w-4xl mx-auto px-4 pt-4 flex gap-2 overflow-x-auto">
-    <button onclick="filterKategori('ALL')" id="btn-ALL" class="btn-kategori bg-pink-600 text-white text-xs px-4 py-2 rounded-full font-semibold border border-pink-600 whitespace-nowrap transition">ALL</button>
-    <button onclick="filterKategori('BRA')" id="btn-BRA" class="btn-kategori bg-white text-gray-700 hover:bg-pink-50 text-xs px-4 py-2 rounded-full font-semibold border border-gray-200 whitespace-nowrap transition">BRA</button>
-    <button onclick="filterKategori('CD')" id="btn-CD" class="btn-kategori bg-white text-gray-700 hover:bg-pink-50 text-xs px-4 py-2 rounded-full font-semibold border border-gray-200 whitespace-nowrap transition">CD</button>
-    <button onclick="filterKategori('KORSET')" id="btn-KORSET" class="btn-kategori bg-white text-gray-700 hover:bg-pink-50 text-xs px-4 py-2 rounded-full font-semibold border border-gray-200 whitespace-nowrap transition">KORSET</button>
+  <!-- Tombol kategori -->
+  <section class="container kategori">
+    <button class="btn-kategori aktif" data-kategori="ALL">ALL</button>
+    <button class="btn-kategori" data-kategori="BRA">BRA</button>
+    <button class="btn-kategori" data-kategori="CD">CD</button>
+    <button class="btn-kategori" data-kategori="KORSET">KORSET</button>
   </section>
 
-  <!-- Konten Utama Produk -->
-  <main class="max-w-4xl mx-auto p-4">
-    <h3 class="text-lg font-bold mb-4 border-l-4 border-pink-600 pl-2">Katalog Produk</h3>
-    
-    <!-- ID 'daftar-produk' ini yang diisi data dinamis dari Firebase -->
-    <div id="daftar-produk" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-      <p class="text-gray-400 text-sm italic col-span-3">Memuat produk...</p>
+  <!-- Daftar produk -->
+  <main class="container">
+    <h3 class="judul-bagian">Katalog Produk</h3>
+
+    <!-- Isi div ini diisi oleh JavaScript dari Firebase -->
+    <div id="daftar-produk" class="grid-produk">
+      <p class="pesan-grid">Memuat produk...</p>
     </div>
   </main>
 
-  <!-- Footer Informasi Toko -->
-  <footer class="bg-white border-t mt-12 p-6 text-gray-600 text-sm">
-    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div>
-        <h4 class="font-bold text-gray-900 mb-2">Ardell Shop</h4>
-        <p class="text-xs mb-1">📍 <strong>Alamat Toko:</strong> Jl. Lawang View Selatan 3 No.6</p>
-        <p class="text-xs mb-1">🕒 <strong>Jam Buka:</strong> Setiap Hari (08.00 – 20.00 WIB)</p>
-        <p class="text-xs">💬 <strong>WhatsApp:</strong> 0815-5560-4978</p>
-      </div>
-
-      <div class="flex flex-col justify-between">
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
         <div>
-          <h4 class="font-bold text-gray-900 mb-2">Belanja Lebih Aman</h4>
-          <p class="text-xs text-gray-500 mb-3">Mau pakai voucher gratis ongkir? Bisa langsung order lewat lapak resmi Shopee kami!</p>
+          <h4>Ardell Shop</h4>
+          <p>📍 <strong>Alamat Toko:</strong> Jl. Lawang View Selatan 3 No.6</p>
+          <p>🕒 <strong>Jam Buka:</strong> Setiap Hari (08.00 – 20.00 WIB)</p>
+          <p>💬 <strong>WhatsApp:</strong> 0815-5560-4978</p>
         </div>
-        <a href="https://s.shopee.co.id/9fKXsfGcKy" target="_blank" class="inline-block w-max bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow transition">
-          🛒 Kunjungi Shopee Ardell Shop
-        </a>
-      </div>
-    </div>
 
-    <div class="border-t border-gray-100 mt-6 pt-4 text-center text-xs text-gray-400">
-      <p>&copy; 2026 Ardell Shop. Developed with ❤️ .</p>
+        <div>
+          <h4>Belanja Lebih Aman</h4>
+          <p>Mau pakai voucher gratis ongkir? Bisa langsung order lewat lapak resmi Shopee kami!</p>
+          <a href="https://s.shopee.co.id/9fKXsfGcKy" target="_blank" rel="noopener" class="btn btn-oranye">
+            🛒 Kunjungi Shopee Ardell Shop
+          </a>
+        </div>
+      </div>
+
+      <div class="hak-cipta">
+        <p>&copy; 2026 Ardell Shop. Developed with ❤️ .</p>
+      </div>
     </div>
   </footer>
 
-  <!-- Script Firebase Integration -->
+
+  <!-- ================= JAVASCRIPT ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+    // Config ini memang boleh terlihat publik. Yang melindungi data adalah Firestore Rules.
     const firebaseConfig = {
       apiKey: "AIzaSyArnm0DSkxrWCWU_nvdwy8slXAuEiAVYOs",
       authDomain: "ardell-shop.firebaseapp.com",
@@ -84,90 +90,86 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Penampung data produk lokal
-    let semuaProduk = [];
+    const daftarProdukEl = document.getElementById("daftar-produk");
+    let semuaProduk = [];   // penampung semua produk dari Firebase
 
-    // 1. Ambil data dari Firebase
+    // --- Fungsi bantu ---
+
+    // Mengubah karakter berbahaya (< > & ") jadi aman sebelum dimasukkan ke HTML
+    function aman(teks) {
+      const div = document.createElement("div");
+      div.textContent = teks ?? "";
+      return div.innerHTML.replace(/"/g, "&quot;");
+    }
+
+    // Hanya terima link yang diawali https://
+    function linkAman(url, cadangan) {
+      return typeof url === "string" && url.startsWith("https://") ? url : cadangan;
+    }
+
+    // --- 1. Ambil data dari Firebase ---
     async function muatProduk() {
       try {
-        const querySnapshot = await getDocs(collection(db, "produk"));
+        const hasil = await getDocs(collection(db, "produk"));
         semuaProduk = [];
-
-        querySnapshot.forEach((doc) => {
-          semuaProduk.push({ id: doc.id, ...doc.data() });
-        });
-
-        // Tampilkan semua produk saat pertama dibuka
+        hasil.forEach((d) => semuaProduk.push({ id: d.id, ...d.data() }));
         tampilkanProduk(semuaProduk);
-
       } catch (error) {
-        console.error("Gagal mengambil data produk: ", error);
-        document.getElementById("daftar-produk").innerHTML = `<p class="text-red-500 text-sm col-span-3">Gagal memuat produk. Silakan coba lagi.</p>`;
+        console.error("Gagal mengambil data produk:", error);
+        daftarProdukEl.innerHTML = `<p class="pesan-grid error">Gagal memuat produk. Silakan coba lagi.</p>`;
       }
     }
 
-    // 2. Tampilkan HTML Kartu Produk
-    window.tampilkanProduk = function(daftar) {
-      const daftarProdukEl = document.getElementById("daftar-produk");
-      daftarProdukEl.innerHTML = "";
-
+    // --- 2. Tampilkan kartu produk ---
+    function tampilkanProduk(daftar) {
       if (daftar.length === 0) {
-        daftarProdukEl.innerHTML = `<p class="text-gray-500 text-sm col-span-3 text-center py-8">Belum ada produk untuk kategori ini.</p>`;
+        daftarProdukEl.innerHTML = `<p class="pesan-grid">Belum ada produk untuk kategori ini.</p>`;
         return;
       }
 
+      let html = "";
       daftar.forEach((data) => {
         const pesanWA = encodeURIComponent(`Halo Ardell Shop, saya mau tanya/order ${data.nama}`);
         const linkWA = `https://wa.me/6281555604978?text=${pesanWA}`;
-        const linkShopee = data.shopeeUrl || "https://s.shopee.co.id/9fKXsfGcKy";
-        const hargaFormatted = Number(data.harga || 0).toLocaleString("id-ID");
+        const linkShopee = linkAman(data.shopeeUrl, "https://s.shopee.co.id/9fKXsfGcKy");
+        const gambar = linkAman(data.gambarUrl, "https://via.placeholder.com/300x200?text=No+Image");
+        const harga = Number(data.harga || 0).toLocaleString("id-ID");
 
-        const kartuHtml = `
-          <div class="bg-white rounded-lg shadow border p-4 flex flex-col justify-between">
+        html += `
+          <div class="kartu">
             <div>
-              <img src="${data.gambarUrl || 'https://via.placeholder.com/300x200?text=No+Image'}" alt="${data.nama}" class="w-full h-40 object-cover rounded-md mb-3">
-              <h4 class="font-bold text-gray-900">${data.nama}</h4>
-              <p class="text-xs text-gray-500 mb-2">${data.deskripsi || ''}</p>
-              <div class="text-pink-600 font-bold text-base mb-3">Rp ${hargaFormatted}</div>
+              <img src="${aman(gambar)}" alt="${aman(data.nama)}">
+              <h4>${aman(data.nama)}</h4>
+              <p class="deskripsi">${aman(data.deskripsi)}</p>
+              <div class="harga">Rp ${harga}</div>
             </div>
-            <div class="flex flex-col gap-2 border-t pt-3 mt-2">
-              <a href="${linkShopee}" target="_blank" class="block w-full bg-orange-500 hover:bg-orange-600 text-white text-center py-2 rounded-lg text-xs font-semibold transition">
-                🛒 Beli di Shopee
-              </a>
-              <a href="${linkWA}" target="_blank" class="block w-full bg-green-500 hover:bg-green-600 text-white text-center py-2 rounded-lg text-xs font-semibold transition">
-                💬 Tanya Size / Order WA
-              </a>
+            <div class="aksi">
+              <a href="${aman(linkShopee)}" target="_blank" rel="noopener" class="btn btn-oranye btn-blok">🛒 Beli di Shopee</a>
+              <a href="${aman(linkWA)}" target="_blank" rel="noopener" class="btn btn-hijau btn-blok">💬 Tanya Size / Order WA</a>
             </div>
           </div>
         `;
-
-        daftarProdukEl.innerHTML += kartuHtml;
       });
-    };
+      daftarProdukEl.innerHTML = html;
+    }
 
-    // 3. Logika Filter Kategori & Indikator Warna Tombol
-    window.filterKategori = function(kategori) {
-      // Reset semua warna tombol
-      document.querySelectorAll('.btn-kategori').forEach(btn => {
-        btn.className = "btn-kategori bg-white text-gray-700 hover:bg-pink-50 text-xs px-4 py-2 rounded-full font-semibold border border-gray-200 whitespace-nowrap transition";
+    // --- 3. Filter kategori ---
+    document.querySelectorAll(".btn-kategori").forEach((tombol) => {
+      tombol.addEventListener("click", () => {
+        // Pindahkan warna "aktif" ke tombol yang diklik
+        document.querySelectorAll(".btn-kategori").forEach((t) => t.classList.remove("aktif"));
+        tombol.classList.add("aktif");
+
+        const kategori = tombol.dataset.kategori;   // membaca data-kategori dari HTML
+        if (kategori === "ALL") {
+          tampilkanProduk(semuaProduk);
+        } else {
+          tampilkanProduk(semuaProduk.filter((p) => p.kategori === kategori));
+        }
       });
+    });
 
-      // Highlight tombol aktif dengan warna pink
-      const btnAktif = document.getElementById(`btn-${kategori}`);
-      if (btnAktif) {
-        btnAktif.className = "btn-kategori bg-pink-600 text-white text-xs px-4 py-2 rounded-full font-semibold border border-pink-600 whitespace-nowrap transition";
-      }
-
-      // Filter array data
-      if (kategori === 'ALL') {
-        tampilkanProduk(semuaProduk);
-      } else {
-        const hasilFilter = semuaProduk.filter(item => item.kategori === kategori);
-        tampilkanProduk(hasilFilter);
-      }
-    };
-
-    // Jalankan fungsi awal
+    // Jalankan saat halaman dibuka
     muatProduk();
   </script>
 </body>
