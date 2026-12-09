@@ -44,8 +44,17 @@
     <!-- ===== BAGIAN PANEL (tampil kalau sudah login) ===== -->
     <div id="bagian-panel" class="panel hidden">
 
+      <!-- Daftar produk + stok per ukuran (di HP tampil paling atas karena paling sering dipakai) -->
+      <section class="kotak kolom-daftar">
+        <h2>Stok Produk</h2>
+        <input type="search" id="cari" class="cari" placeholder="🔍 Cari produk...">
+        <div id="daftar-admin" class="daftar-admin">
+          <p class="pesan-grid">Memuat daftar produk...</p>
+        </div>
+      </section>
+
       <!-- Form tambah produk -->
-      <section class="kotak">
+      <section class="kotak kolom-form">
         <h2>Tambah Produk Baru</h2>
 
         <form id="form-produk" class="form">
@@ -68,6 +77,14 @@
             <input type="number" id="harga" placeholder="Contoh: 45000" min="0" required>
           </div>
 
+          <!-- Ukuran & stok: baris-barisnya dibuat oleh JavaScript -->
+          <div>
+            <label>Ukuran &amp; Stok *</label>
+            <div id="baris-form"></div>
+            <button type="button" id="btn-tambah-baris" class="btn-tambah-baris">+ Tambah ukuran</button>
+            <p class="petunjuk">Barang tanpa ukuran? Tulis <b>All size</b>.</p>
+          </div>
+
           <div>
             <label for="deskripsi">Deskripsi Singkat</label>
             <textarea id="deskripsi" rows="2" placeholder="Contoh: Bahan adem, tanpa kawat"></textarea>
@@ -87,22 +104,38 @@
         </form>
       </section>
 
-      <!-- Daftar produk -->
-      <section class="kotak">
-        <h2>Daftar Produk Aktif</h2>
-        <div id="daftar-admin" class="daftar-admin">
-          <p class="pesan-grid">Memuat daftar produk...</p>
-        </div>
-      </section>
-
     </div>
   </main>
+
+  <!-- Saran ukuran: muncul saat mengetik di kolom ukuran -->
+  <datalist id="saran-ukuran">
+    <option value="All size"></option>
+    <option value="S"></option>
+    <option value="M"></option>
+    <option value="L"></option>
+    <option value="XL"></option>
+    <option value="XXL"></option>
+    <option value="30B"></option>
+    <option value="32A"></option>
+    <option value="32B"></option>
+    <option value="32C"></option>
+    <option value="34A"></option>
+    <option value="34B"></option>
+    <option value="34C"></option>
+    <option value="36A"></option>
+    <option value="36B"></option>
+    <option value="36C"></option>
+    <option value="38B"></option>
+    <option value="38C"></option>
+    <option value="40B"></option>
+    <option value="40C"></option>
+  </datalist>
 
 
   <!-- ================= JAVASCRIPT ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
@@ -127,7 +160,12 @@
     const formLogin = document.getElementById("form-login");
     const pesanLogin = document.getElementById("pesan-login");
     const form = document.getElementById("form-produk");
+    const barisFormEl = document.getElementById("baris-form");
     const daftarAdminEl = document.getElementById("daftar-admin");
+    const cariEl = document.getElementById("cari");
+
+    // Penampung semua produk (supaya tidak perlu ambil ulang dari Firebase tiap kali)
+    let semuaProduk = [];
 
     // Mengubah karakter berbahaya jadi aman sebelum dimasukkan ke HTML
     function aman(teks) {
@@ -136,19 +174,37 @@
       return div.innerHTML.replace(/"/g, "&quot;");
     }
 
+    // ---- Cara data stok disimpan di Firebase ----
+    // Setiap produk punya:  varian: [ { ukuran: "34B", stok: 2 }, { ukuran: "36B", stok: 1 } ]
+    //                       stok:   3   (jumlah semua ukuran, dipakai web utama untuk tanda "Habis")
+
+    // Ambil daftar ukuran sebuah produk.
+    // Produk dari versi sebelumnya (hanya punya angka "stok") dianggap satu ukuran "All size".
+    function ambilVarian(p) {
+      if (Array.isArray(p.varian)) return p.varian;
+      if (typeof p.stok === "number") return [{ ukuran: "All size", stok: p.stok }];
+      return [];
+    }
+
+    // Salinan daftar ukuran yang aman diubah-ubah
+    function salinVarian(p) {
+      return ambilVarian(p).map((u) => ({ ukuran: u.ukuran, stok: Number(u.stok) || 0 }));
+    }
+
+    function totalStok(varian) {
+      return varian.reduce((jumlah, u) => jumlah + (Number(u.stok) || 0), 0);
+    }
+
 
     // ============ 1. LOGIN / LOGOUT ============
 
-    // Firebase otomatis memanggil fungsi ini saat status login berubah
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        // Sudah login: tampilkan panel
         bagianLogin.classList.add("hidden");
         bagianPanel.classList.remove("hidden");
         btnKeluar.classList.remove("hidden");
         muatProdukAdmin();
       } else {
-        // Belum login: tampilkan form login
         bagianLogin.classList.remove("hidden");
         bagianPanel.classList.add("hidden");
         btnKeluar.classList.add("hidden");
@@ -181,7 +237,39 @@
     btnKeluar.addEventListener("click", () => signOut(auth));
 
 
-    // ============ 2. TAMBAH PRODUK + UPLOAD FOTO ============
+    // ============ 2. FORM TAMBAH PRODUK ============
+
+    // Baris isian ukuran + jumlah di form
+    function tambahBarisForm(ukuran = "", stok = 1) {
+      const baris = document.createElement("div");
+      baris.className = "baris-form";
+      baris.innerHTML = `
+        <input type="text" class="f-ukuran" list="saran-ukuran" placeholder="Ukuran, mis. 34B" value="${aman(ukuran)}">
+        <input type="number" class="f-stok" min="0" inputmode="numeric" value="${stok}" aria-label="Jumlah stok">
+        <button type="button" class="btn-x" aria-label="Hapus baris">×</button>
+      `;
+      barisFormEl.appendChild(baris);
+    }
+
+    function resetBarisForm() {
+      barisFormEl.innerHTML = "";
+      tambahBarisForm();
+    }
+
+    document.getElementById("btn-tambah-baris").addEventListener("click", () => tambahBarisForm());
+
+    barisFormEl.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("btn-x")) return;
+      // Sisakan minimal satu baris
+      if (barisFormEl.children.length > 1) {
+        e.target.closest(".baris-form").remove();
+      } else {
+        resetBarisForm();
+      }
+    });
+
+    resetBarisForm();
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const btnSimpan = document.getElementById("btn-simpan");
@@ -193,6 +281,22 @@
       }
       if (file.size > 5 * 1024 * 1024) {
         alert("Ukuran foto maksimal 5 MB.");
+        return;
+      }
+
+      // Kumpulkan ukuran & stok dari baris-baris form (ukuran yang sama digabung)
+      const varian = [];
+      barisFormEl.querySelectorAll(".baris-form").forEach((baris) => {
+        const ukuran = baris.querySelector(".f-ukuran").value.trim();
+        const stok = Math.max(0, Math.floor(Number(baris.querySelector(".f-stok").value) || 0));
+        if (!ukuran) return;
+        const sudahAda = varian.find((u) => u.ukuran.toLowerCase() === ukuran.toLowerCase());
+        if (sudahAda) sudahAda.stok += stok;
+        else varian.push({ ukuran, stok });
+      });
+
+      if (varian.length === 0) {
+        alert("Isi minimal satu ukuran beserta stoknya. Barang tanpa ukuran? Tulis: All size");
         return;
       }
 
@@ -214,15 +318,18 @@
           nama: document.getElementById("nama").value,
           kategori: document.getElementById("kategori").value,
           harga: Number(document.getElementById("harga").value),
+          varian: varian,
+          stok: totalStok(varian),
           deskripsi: document.getElementById("deskripsi").value,
           gambarUrl: gambarUrl,
-          gambarPath: gambarPath,   // disimpan supaya fotonya bisa ikut dihapus nanti
+          gambarPath: gambarPath,
           shopeeUrl: document.getElementById("shopeeUrl").value,
           createdAt: new Date()
         });
 
         alert("Berhasil menambah produk!");
         form.reset();
+        resetBarisForm();
         muatProdukAdmin();
       } catch (error) {
         console.error("Gagal simpan:", error);
@@ -234,67 +341,211 @@
     });
 
 
-    // ============ 3. TAMPILKAN DAFTAR PRODUK ============
+    // ============ 3. TAMPILKAN DAFTAR PRODUK + STOK PER UKURAN ============
     async function muatProdukAdmin() {
       daftarAdminEl.innerHTML = `<p class="pesan-grid">Memuat data...</p>`;
       try {
         const hasil = await getDocs(collection(db, "produk"));
+        semuaProduk = [];
+        hasil.forEach((d) => semuaProduk.push({ id: d.id, ...d.data() }));
 
-        if (hasil.empty) {
-          daftarAdminEl.innerHTML = `<p class="pesan-grid">Belum ada produk tersimpan.</p>`;
-          return;
-        }
-
-        let html = "";
-        hasil.forEach((d) => {
-          const data = d.data();
-          const harga = Number(data.harga || 0).toLocaleString("id-ID");
-          html += `
-            <div class="item-admin">
-              <div class="info">
-                <img src="${aman(data.gambarUrl)}" alt="thumb">
-                <div>
-                  <h4>${aman(data.nama)}</h4>
-                  <p class="detail">
-                    <span class="tag-kategori">${aman(data.kategori)}</span>
-                    • Rp ${harga}
-                  </p>
-                </div>
-              </div>
-              <button class="btn btn-merah btn-hapus" data-id="${aman(d.id)}" data-path="${aman(data.gambarPath || "")}">Hapus</button>
-            </div>
-          `;
-        });
-        daftarAdminEl.innerHTML = html;
-
+        // Produk terbaru di atas
+        semuaProduk.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        tampilkanDaftar();
       } catch (error) {
         console.error("Gagal muat data admin:", error);
         daftarAdminEl.innerHTML = `<p class="pesan-grid error">Gagal memuat produk.</p>`;
       }
     }
 
+    function tampilkanDaftar() {
+      if (semuaProduk.length === 0) {
+        daftarAdminEl.innerHTML = `<p class="pesan-grid">Belum ada produk tersimpan.</p>`;
+        return;
+      }
 
-    // ============ 4. HAPUS PRODUK ============
-    // Satu pendengar klik untuk semua tombol "Hapus" (event delegation)
-    daftarAdminEl.addEventListener("click", async (e) => {
-      const tombol = e.target.closest(".btn-hapus");
-      if (!tombol) return;
-      if (!confirm("Yakin ingin menghapus produk ini?")) return;
+      // Filter sesuai kata yang diketik di kotak cari
+      const kata = cariEl.value.trim().toLowerCase();
+      const daftar = semuaProduk.filter((p) => (p.nama || "").toLowerCase().includes(kata));
 
-      try {
-        await deleteDoc(doc(db, "produk", tombol.dataset.id));
+      if (daftar.length === 0) {
+        daftarAdminEl.innerHTML = `<p class="pesan-grid">Produk tidak ditemukan.</p>`;
+        return;
+      }
 
-        // Hapus juga fotonya (kalau ada). Kalau gagal, tidak apa-apa.
-        if (tombol.dataset.path) {
-          try { await deleteObject(ref(storage, tombol.dataset.path)); } catch (_) {}
+      let html = "";
+      daftar.forEach((p) => {
+        const varian = ambilVarian(p);
+        const harga = Number(p.harga || 0).toLocaleString("id-ID");
+
+        // Satu baris per ukuran: nama ukuran, tombol −, angka, tombol +, tombol hapus ukuran
+        let barisUkuran = "";
+        varian.forEach((u, i) => {
+          barisUkuran += `
+            <div class="baris-ukuran" data-idx="${i}">
+              <span class="nama-ukuran">${aman(u.ukuran)}</span>
+              <div class="stok-kontrol">
+                <button class="btn-stok btn-kurang" aria-label="Kurangi stok (terjual 1)">−</button>
+                <input type="number" class="input-stok" min="0" inputmode="numeric" value="${Number(u.stok) || 0}">
+                <button class="btn-stok btn-tambah" aria-label="Tambah stok">+</button>
+              </div>
+              <button class="btn-hapus-ukuran" aria-label="Hapus ukuran ini">×</button>
+            </div>
+          `;
+        });
+        if (varian.length === 0) {
+          barisUkuran = `<p class="kosong-ukuran">Belum ada ukuran. Tambahkan di bawah.</p>`;
         }
 
-        alert("Produk berhasil dihapus!");
-        muatProdukAdmin();
+        html += `
+          <div class="item-admin" data-id="${aman(p.id)}">
+            <div class="item-atas">
+              <div class="info">
+                <img src="${aman(p.gambarUrl)}" alt="thumb">
+                <div>
+                  <h4>${aman(p.nama)}</h4>
+                  <p class="detail">
+                    <span class="tag-kategori">${aman(p.kategori)}</span>
+                    • Rp ${harga}
+                  </p>
+                  <p class="total-stok">Total stok: <b class="angka-total">${totalStok(varian)}</b></p>
+                </div>
+              </div>
+              <button class="btn btn-merah btn-hapus" data-path="${aman(p.gambarPath || "")}">Hapus</button>
+            </div>
+
+            <div class="daftar-ukuran">${barisUkuran}</div>
+
+            <div class="tambah-ukuran">
+              <input type="text" class="input-ukuran-baru" list="saran-ukuran" placeholder="Ukuran baru, mis. 36B">
+              <input type="number" class="jumlah-ukuran-baru" min="0" inputmode="numeric" value="1" aria-label="Jumlah">
+              <button class="btn btn-pink btn-tambah-ukuran">+ Tambah</button>
+            </div>
+          </div>
+        `;
+      });
+      daftarAdminEl.innerHTML = html;
+    }
+
+    cariEl.addEventListener("input", tampilkanDaftar);
+
+
+    // ============ 4. UBAH STOK ============
+    // Angka di layar langsung berubah, lalu disimpan ke Firebase di belakang layar.
+    // Kalau gagal tersimpan, tampilan dikembalikan seperti semula.
+    async function simpanVarian(p, varianBaru, kartu) {
+      const lama = { varian: p.varian, stok: p.stok };
+      p.varian = varianBaru;
+      p.stok = totalStok(varianBaru);
+
+      const totalEl = kartu ? kartu.querySelector(".angka-total") : null;
+      if (totalEl) totalEl.textContent = p.stok;
+
+      try {
+        await updateDoc(doc(db, "produk", p.id), { varian: p.varian, stok: p.stok });
+        return true;
       } catch (error) {
-        console.error("Gagal hapus:", error);
-        alert("Gagal menghapus produk.");
+        console.error("Gagal simpan stok:", error);
+        p.varian = lama.varian;
+        p.stok = lama.stok;
+        alert("Stok gagal disimpan. Cek internet lalu coba lagi.");
+        tampilkanDaftar();
+        return false;
       }
+    }
+
+    daftarAdminEl.addEventListener("click", async (e) => {
+      const kartu = e.target.closest(".item-admin");
+      if (!kartu) return;
+      const p = semuaProduk.find((x) => x.id === kartu.dataset.id);
+      if (!p) return;
+
+      const baris = e.target.closest(".baris-ukuran");
+      const idx = baris ? Number(baris.dataset.idx) : -1;
+
+      // Tombol − (terjual 1) atau + (barang masuk 1)
+      const tombolStok = e.target.closest(".btn-kurang, .btn-tambah");
+      if (tombolStok && baris) {
+        const varian = salinVarian(p);
+        const arah = tombolStok.classList.contains("btn-kurang") ? -1 : 1;
+        const baru = Math.max(0, varian[idx].stok + arah);
+        if (baru === varian[idx].stok) return;
+        varian[idx].stok = baru;
+        baris.querySelector(".input-stok").value = baru;
+        await simpanVarian(p, varian, kartu);
+        return;
+      }
+
+      // Tombol × (hapus satu ukuran)
+      if (e.target.closest(".btn-hapus-ukuran") && baris) {
+        const varian = salinVarian(p);
+        if (!confirm(`Hapus ukuran ${varian[idx].ukuran}?`)) return;
+        varian.splice(idx, 1);
+        if (await simpanVarian(p, varian, kartu)) tampilkanDaftar();
+        return;
+      }
+
+      // Tombol + Tambah (ukuran baru)
+      if (e.target.closest(".btn-tambah-ukuran")) {
+        const inputUkuran = kartu.querySelector(".input-ukuran-baru");
+        const inputJumlah = kartu.querySelector(".jumlah-ukuran-baru");
+        const nama = inputUkuran.value.trim();
+        const jumlah = Math.max(0, Math.floor(Number(inputJumlah.value) || 0));
+
+        if (!nama) {
+          alert("Isi ukurannya dulu, misalnya 34B.");
+          inputUkuran.focus();
+          return;
+        }
+
+        const varian = salinVarian(p);
+        const sudahAda = varian.find((u) => u.ukuran.toLowerCase() === nama.toLowerCase());
+        if (sudahAda) sudahAda.stok += jumlah;     // ukuran sama: jumlahnya ditambahkan
+        else varian.push({ ukuran: nama, stok: jumlah });
+
+        if (await simpanVarian(p, varian, kartu)) tampilkanDaftar();
+        return;
+      }
+
+      // Tombol Hapus (seluruh produk)
+      const tombolHapus = e.target.closest(".btn-hapus");
+      if (tombolHapus) {
+        if (!confirm("Yakin ingin menghapus produk ini?")) return;
+        try {
+          await deleteDoc(doc(db, "produk", p.id));
+
+          // Hapus juga fotonya (kalau ada). Kalau gagal, tidak apa-apa.
+          if (tombolHapus.dataset.path) {
+            try { await deleteObject(ref(storage, tombolHapus.dataset.path)); } catch (_) {}
+          }
+
+          semuaProduk = semuaProduk.filter((x) => x.id !== p.id);
+          tampilkanDaftar();
+        } catch (error) {
+          console.error("Gagal hapus:", error);
+          alert("Gagal menghapus produk.");
+        }
+      }
+    });
+
+    // Kalau angka stok diketik langsung, simpan saat selesai mengetik
+    daftarAdminEl.addEventListener("change", async (e) => {
+      if (!e.target.classList.contains("input-stok")) return;
+      const kartu = e.target.closest(".item-admin");
+      const baris = e.target.closest(".baris-ukuran");
+      const p = semuaProduk.find((x) => x.id === kartu.dataset.id);
+      if (!p || !baris) return;
+
+      const idx = Number(baris.dataset.idx);
+      const varian = salinVarian(p);
+
+      if (e.target.value === "") {          // dikosongkan: kembalikan angka semula
+        e.target.value = varian[idx].stok;
+        return;
+      }
+      varian[idx].stok = Math.max(0, Math.floor(Number(e.target.value) || 0));
+      e.target.value = varian[idx].stok;
+      await simpanVarian(p, varian, kartu);
     });
   </script>
 </body>

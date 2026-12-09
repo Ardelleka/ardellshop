@@ -393,8 +393,7 @@ a {
 }
 .item-admin {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;           /* atas: info produk, tengah: daftar ukuran, bawah: tambah ukuran */
   gap: 0.75rem;
   border: 1px solid var(--garis);
   border-radius: 0.5rem;
@@ -428,4 +427,210 @@ a {
   font-weight: 600;
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
+}
+
+/* Kotak cari produk di admin */
+.cari {
+  width: 100%;
+  border: 1px solid var(--garis);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+.cari:focus {
+  outline: 2px solid var(--pink);
+}
+
+/* Kontrol stok: tombol − [angka] + yang besar supaya mudah dipencet di HP */
+/* Bagian atas kartu produk di admin: info di kiri, tombol Hapus di kanan */
+.item-atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.total-stok {
+  font-size: 0.75rem;
+  color: var(--teks-abu);
+}
+
+/* Daftar ukuran: satu baris per ukuran */
+.daftar-ukuran {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--garis);
+  padding-top: 0.75rem;
+}
+.baris-ukuran {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.nama-ukuran {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.btn-hapus-ukuran {
+  width: 2rem;
+  background: none;
+  border: none;
+  color: var(--teks-abu-muda);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.kosong-ukuran {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--teks-abu-muda);
+}
+
+/* Baris untuk menambah ukuran baru */
+.tambah-ukuran {
+  display: flex;
+  gap: 0.5rem;
+}
+.tambah-ukuran input {
+  min-width: 0;
+  border: 1px solid var(--garis);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  background: var(--putih);
+}
+.tambah-ukuran .input-ukuran-baru {
+  flex: 1;
+}
+.tambah-ukuran .jumlah-ukuran-baru {
+  width: 4rem;
+  text-align: center;
+}
+.tambah-ukuran .btn {
+  white-space: nowrap;
+}
+
+/* Isian ukuran & stok di form "Tambah Produk Baru" */
+#baris-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.baris-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.baris-form .f-ukuran {
+  flex: 1;
+  min-width: 0;
+}
+.baris-form .f-stok {
+  width: 4.5rem;
+  text-align: center;
+}
+.btn-x {
+  width: 2rem;
+  background: none;
+  border: none;
+  color: var(--teks-abu-muda);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.btn-tambah-baris {
+  width: 100%;
+  background: none;
+  border: 1px dashed var(--pink);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  color: var(--pink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.petunjuk {
+  font-size: 0.7rem;
+  color: var(--teks-abu);
+  margin-top: 0.25rem;
+}
+.stok-kontrol {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.btn-stok {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--pink);
+  color: var(--putih);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.btn-stok:active {
+  background: var(--pink-gelap);
+}
+.btn-kurang {
+  background: var(--slate);       /* − dibedakan warnanya dari + */
+}
+.input-stok {
+  width: 4rem;
+  height: 2.75rem;
+  border: 1px solid var(--garis);
+  border-radius: 0.5rem;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: var(--putih);
+}
+
+/* Di HP: panel stok tampil di atas, form tambah produk di bawah.
+   Di laptop: form tambah di kiri (sempit), daftar stok di kanan (lebar). */
+.kolom-daftar { order: 1; }
+.kolom-form   { order: 2; }
+@media (min-width: 768px) {
+  .kolom-form   { order: 1; }
+  .kolom-daftar { order: 2; }
+}
+
+/* Katalog: produk habis dan ukuran tersedia */
+.kartu .foto {
+  position: relative;
+}
+.kartu .foto img {
+  margin-bottom: 0.75rem;
+}
+.kartu.habis img {
+  opacity: 0.45;
+}
+.badge-habis {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: var(--slate);
+  color: var(--putih);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+}
+/* Ukuran yang tersedia (kotak-kotak kecil di kartu produk) */
+.ukuran-tersedia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.chip-ukuran {
+  border: 1px solid var(--pink-garis);
+  background: var(--pink-muda);
+  color: var(--pink-gelap);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
 }

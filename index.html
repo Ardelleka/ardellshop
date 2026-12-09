@@ -3,12 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ardell Shop - Pakaian Dalam &amp; Shapewear</title>
+  <title>Ardell Shop Lawang - Toko Pakaian Dalam Wanita, Bra, CD &amp; Korset</title>
   <!-- Deskripsi ini yang tampil di hasil pencarian Google -->
-  <meta name="description" content="Ardell Shop - katalog online pakaian dalam, bra, celana dalam, dan korset nyaman dengan harga terjangkau. Lawang, Malang.">
+  <meta name="description" content="Ardell Shop, toko pakaian dalam wanita di Lawang, Malang. Katalog bra, celana dalam, dan korset nyaman dengan harga terjangkau. Order via WhatsApp atau Shopee.">
+  <link rel="canonical" href="https://ardellunderwear.netlify.app/">
 
   <!-- Satu-satunya file CSS: style.css -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- Data toko untuk Google (tidak terlihat di halaman).
+       Isinya menghubungkan web ini dengan Instagram dan Shopee yang sudah ada. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "name": "Ardell Shop",
+    "description": "Toko pakaian dalam wanita di Lawang, Malang: bra, celana dalam, dan korset.",
+    "url": "https://ardellunderwear.netlify.app/",
+    "telephone": "+6281555604978",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jl. Lawang View Selatan 3 No.6",
+      "addressLocality": "Lawang",
+      "addressRegion": "Jawa Timur",
+      "addressCountry": "ID"
+    },
+    "openingHours": "Mo-Su 08:00-20:00",
+    "sameAs": [
+      "https://www.instagram.com/ardell_2009",
+      "https://shopee.co.id/ardell2009"
+    ]
+  }
+  </script>
 </head>
 
 <body>
@@ -23,7 +49,7 @@
 
   <!-- Banner -->
   <section class="banner">
-    <h2>Koleksi Pakaian Dalam Nyaman</h2>
+    <h2>Toko Pakaian Dalam Wanita di Lawang, Malang</h2>
     <p>Bahan adem, berkualitas, dan harga terjangkau!</p>
   </section>
 
@@ -51,9 +77,10 @@
       <div class="footer-grid">
         <div>
           <h4>Ardell Shop</h4>
-          <p>📍 <strong>Alamat Toko:</strong> Jl. Lawang View Selatan 3 No.6</p>
+          <p>📍 <strong>Alamat Toko:</strong> Jl. Lawang View Selatan 3 No.6, Lawang, Malang</p>
           <p>🕒 <strong>Jam Buka:</strong> Setiap Hari (08.00 – 20.00 WIB)</p>
           <p>💬 <strong>WhatsApp:</strong> 0815-5560-4978</p>
+          <p>📸 <strong>Instagram:</strong> <a href="https://www.instagram.com/ardell_2009" target="_blank" rel="noopener">@ardell_2009</a></p>
         </div>
 
         <div>
@@ -107,6 +134,15 @@
       return typeof url === "string" && url.startsWith("https://") ? url : cadangan;
     }
 
+    // Daftar ukuran yang MASIH ADA stoknya (ukuran yang sudah habis tidak ditampilkan)
+    function ukuranTersedia(data) {
+      if (!Array.isArray(data.varian)) return "";
+      const ada = data.varian.filter((v) => Number(v.stok) > 0);
+      if (ada.length === 0) return "";
+      const chip = ada.map((v) => `<span class="chip-ukuran">${aman(v.ukuran)}</span>`).join("");
+      return `<div class="ukuran-tersedia">${chip}</div>`;
+    }
+
     // --- 1. Ambil data dari Firebase ---
     async function muatProduk() {
       try {
@@ -128,18 +164,29 @@
       }
 
       let html = "";
+      // Produk yang stoknya sudah 0 dianggap "habis". Produk lama tanpa angka stok dianggap tersedia.
+      const habisKah = (p) => typeof p.stok === "number" && p.stok <= 0;
+
+      // Yang masih ada tampil lebih dulu, yang habis di bagian bawah
+      daftar = [...daftar].sort((a, b) => habisKah(a) - habisKah(b));
+
       daftar.forEach((data) => {
         const pesanWA = encodeURIComponent(`Halo Ardell Shop, saya mau tanya/order ${data.nama}`);
         const linkWA = `https://wa.me/6281555604978?text=${pesanWA}`;
         const linkShopee = linkAman(data.shopeeUrl, "https://s.shopee.co.id/9fKXsfGcKy");
         const gambar = linkAman(data.gambarUrl, "https://via.placeholder.com/300x200?text=No+Image");
         const harga = Number(data.harga || 0).toLocaleString("id-ID");
+        const habis = habisKah(data);
 
         html += `
-          <div class="kartu">
+          <div class="kartu${habis ? " habis" : ""}">
             <div>
-              <img src="${aman(gambar)}" alt="${aman(data.nama)}">
+              <div class="foto">
+                <img src="${aman(gambar)}" alt="${aman(data.nama)}">
+                ${habis ? `<span class="badge-habis">Habis</span>` : ""}
+              </div>
               <h4>${aman(data.nama)}</h4>
+              ${ukuranTersedia(data)}
               <p class="deskripsi">${aman(data.deskripsi)}</p>
               <div class="harga">Rp ${harga}</div>
             </div>
