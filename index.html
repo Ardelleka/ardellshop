@@ -134,6 +134,15 @@
       return typeof url === "string" && url.startsWith("https://") ? url : cadangan;
     }
 
+    // Foto produk: boleh link https:// atau foto yang disimpan langsung di database (data:image/...)
+    const FOTO_KOSONG = "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#f3f4f6"/><text x="150" y="105" font-size="16" text-anchor="middle" fill="#9ca3af" font-family="sans-serif">Tanpa foto</text></svg>'
+    );
+    function fotoAman(url) {
+      const boleh = typeof url === "string" && (url.startsWith("https://") || url.startsWith("data:image/"));
+      return boleh ? url : FOTO_KOSONG;
+    }
+
     // Daftar ukuran yang MASIH ADA stoknya (ukuran yang sudah habis tidak ditampilkan)
     function ukuranTersedia(data) {
       if (!Array.isArray(data.varian)) return "";
@@ -174,7 +183,7 @@
         const pesanWA = encodeURIComponent(`Halo Ardell Shop, saya mau tanya/order ${data.nama}`);
         const linkWA = `https://wa.me/6281555604978?text=${pesanWA}`;
         const linkShopee = linkAman(data.shopeeUrl, "https://s.shopee.co.id/9fKXsfGcKy");
-        const gambar = linkAman(data.gambarUrl, "https://via.placeholder.com/300x200?text=No+Image");
+        const gambar = fotoAman(data.gambarUrl);
         const harga = Number(data.harga || 0).toLocaleString("id-ID");
         const habis = habisKah(data);
 

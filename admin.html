@@ -93,6 +93,7 @@
           <div>
             <label for="gambarFile">Foto Produk (Pilih dari Galeri) *</label>
             <input type="file" id="gambarFile" accept="image/*" required>
+            <p class="petunjuk">Foto otomatis dikecilkan, jadi boleh langsung dari kamera HP.</p>
           </div>
 
           <div>
@@ -136,7 +137,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -150,7 +150,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const storage = getStorage(app);
     const auth = getAuth(app);
 
     // Ambil elemen HTML yang akan dipakai
@@ -172,6 +171,41 @@
       const div = document.createElement("div");
       div.textContent = teks ?? "";
       return div.innerHTML.replace(/"/g, "&quot;");
+    }
+
+    // ---- Foto: dikecilkan di browser, lalu disimpan langsung di Firestore ----
+    // (Firebase Storage butuh paket berbayar, jadi kita pakai cara ini supaya tetap gratis)
+
+    // Membuka file foto. createImageBitmap juga meluruskan foto HP yang miring.
+    async function bukaGambar(file) {
+      try {
+        return await createImageBitmap(file, { imageOrientation: "from-image" });
+      } catch (_) {
+        return await new Promise((berhasil, gagal) => {
+          const img = new Image();
+          img.onload = () => berhasil(img);
+          img.onerror = () => gagal(new Error("Foto tidak bisa dibuka"));
+          img.src = URL.createObjectURL(file);
+        });
+      }
+    }
+
+    // Menggambar ulang foto lebih kecil, lalu mengubahnya jadi teks JPEG ("data URL")
+    function jadiJpeg(gambar, sisiMaks, kualitas) {
+      const lebarAsli = gambar.naturalWidth || gambar.width;
+      const tinggiAsli = gambar.naturalHeight || gambar.height;
+      const skala = Math.min(1, sisiMaks / Math.max(lebarAsli, tinggiAsli));
+
+      const kanvas = document.createElement("canvas");
+      kanvas.width = Math.round(lebarAsli * skala);
+      kanvas.height = Math.round(tinggiAsli * skala);
+
+      const ctx = kanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";                       // latar putih (untuk foto PNG transparan)
+      ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+      ctx.drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+
+      return kanvas.toDataURL("image/jpeg", kualitas);
     }
 
     // ---- Cara data stok disimpan di Firebase ----
@@ -279,8 +313,8 @@
         alert("Silakan pilih foto produk terlebih dahulu!");
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        alert("Ukuran foto maksimal 5 MB.");
+      if (!file.type.startsWith("image/")) {
+        alert("File yang dipilih harus berupa foto.");
         return;
       }
 
@@ -300,20 +334,19 @@
         return;
       }
 
-      btnSimpan.innerText = "Mengunggah foto & menyimpan...";
+      btnSimpan.innerText = "Memproses foto & menyimpan...";
       btnSimpan.disabled = true;
 
       try {
-        // A. Upload foto ke Firebase Storage
-        const namaBersih = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const gambarPath = "produk/" + Date.now() + "_" + namaBersih;
-        const storageRef = ref(storage, gambarPath);
-        await uploadBytes(storageRef, file);
+        // A. Kecilkan foto: versi utama untuk katalog + versi mungil untuk daftar admin
+        const gambar = await bukaGambar(file);
+        let gambarUrl = jadiJpeg(gambar, 640, 0.72);
+        const fotoKecil = jadiJpeg(gambar, 96, 0.7);
 
-        // B. Ambil URL foto
-        const gambarUrl = await getDownloadURL(storageRef);
+        // Jaga-jaga: kalau masih terlalu besar, kecilkan lagi (batas dokumen Firestore sekitar 1 MB)
+        if (gambarUrl.length > 700000) gambarUrl = jadiJpeg(gambar, 480, 0.6);
 
-        // C. Simpan data ke Firestore
+        // B. Simpan data ke Firestore
         await addDoc(collection(db, "produk"), {
           nama: document.getElementById("nama").value,
           kategori: document.getElementById("kategori").value,
@@ -322,7 +355,7 @@
           stok: totalStok(varian),
           deskripsi: document.getElementById("deskripsi").value,
           gambarUrl: gambarUrl,
-          gambarPath: gambarPath,
+          fotoKecil: fotoKecil,
           shopeeUrl: document.getElementById("shopeeUrl").value,
           createdAt: new Date()
         });
@@ -401,7 +434,7 @@
           <div class="item-admin" data-id="${aman(p.id)}">
             <div class="item-atas">
               <div class="info">
-                <img src="${aman(p.gambarUrl)}" alt="thumb">
+                <img src="${aman(p.fotoKecil || p.gambarUrl)}" alt="thumb">
                 <div>
                   <h4>${aman(p.nama)}</h4>
                   <p class="detail">
@@ -411,7 +444,7 @@
                   <p class="total-stok">Total stok: <b class="angka-total">${totalStok(varian)}</b></p>
                 </div>
               </div>
-              <button class="btn btn-merah btn-hapus" data-path="${aman(p.gambarPath || "")}">Hapus</button>
+              <button class="btn btn-merah btn-hapus">Hapus</button>
             </div>
 
             <div class="daftar-ukuran">${barisUkuran}</div>
@@ -513,12 +546,6 @@
         if (!confirm("Yakin ingin menghapus produk ini?")) return;
         try {
           await deleteDoc(doc(db, "produk", p.id));
-
-          // Hapus juga fotonya (kalau ada). Kalau gagal, tidak apa-apa.
-          if (tombolHapus.dataset.path) {
-            try { await deleteObject(ref(storage, tombolHapus.dataset.path)); } catch (_) {}
-          }
-
           semuaProduk = semuaProduk.filter((x) => x.id !== p.id);
           tampilkanDaftar();
         } catch (error) {
