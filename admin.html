@@ -6,7 +6,7 @@
   <title>Admin - Ardell Shop</title>
   <!-- Supaya halaman admin tidak muncul di Google -->
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 
 <body>
@@ -14,7 +14,10 @@
   <!-- Header -->
   <header class="header-admin">
     <div class="container">
-      <h1>Panel Admin Ardell Shop</h1>
+      <div>
+        <h1>Panel Admin Ardell Shop</h1>
+        <p id="info-user" class="info-user"></p>
+      </div>
       <div class="kanan">
         <a href="index.html" target="_blank" class="btn btn-pink">Lihat Web Utama ↗</a>
         <button id="btn-keluar" class="btn btn-merah hidden">Keluar</button>
@@ -79,10 +82,10 @@
 
           <!-- Ukuran & stok: baris-barisnya dibuat oleh JavaScript -->
           <div>
-            <label>Ukuran &amp; Stok *</label>
+            <label>Ukuran, Warna &amp; Stok *</label>
             <div id="baris-form"></div>
             <button type="button" id="btn-tambah-baris" class="btn-tambah-baris">+ Tambah ukuran</button>
-            <p class="petunjuk">Barang tanpa ukuran? Tulis <b>All size</b>.</p>
+            <p class="petunjuk">Barang tanpa ukuran? Tulis <b>All size</b>. Warna boleh dikosongkan.</p>
           </div>
 
           <div>
@@ -130,6 +133,22 @@
     <option value="38C"></option>
     <option value="40B"></option>
     <option value="40C"></option>
+  </datalist>
+
+  <!-- Saran warna -->
+  <datalist id="saran-warna">
+    <option value="Hitam"></option>
+    <option value="Putih"></option>
+    <option value="Krem"></option>
+    <option value="Nude"></option>
+    <option value="Pink"></option>
+    <option value="Merah"></option>
+    <option value="Biru"></option>
+    <option value="Abu-abu"></option>
+    <option value="Coklat"></option>
+    <option value="Ungu"></option>
+    <option value="Hijau"></option>
+    <option value="Maroon"></option>
   </datalist>
 
 
@@ -208,8 +227,26 @@
       return kanvas.toDataURL("image/jpeg", kualitas);
     }
 
+    // Mengubah error teknis jadi pesan yang bisa dimengerti
+    function pesanError(error) {
+      const kode = error && error.code ? error.code : "";
+      if (kode === "permission-denied") {
+        return "Ditolak: akun yang sedang login tidak punya izin menyimpan. Lihat tulisan \"Login sebagai\" di bagian atas, emailnya harus salah satu email admin.";
+      }
+      if (kode === "unavailable" || kode === "network-request-failed" || kode === "deadline-exceeded") {
+        return "Koneksi internet bermasalah. Coba lagi.";
+      }
+      if (error && error.message === "Foto tidak bisa dibuka") {
+        return "Foto tidak bisa diproses. Coba pilih foto lain (format JPG atau PNG).";
+      }
+      if (kode === "invalid-argument") {
+        return "Data terlalu besar. Coba pilih foto lain.";
+      }
+      return "Gagal menyimpan. Kode: " + (kode || (error && error.message) || "tidak diketahui");
+    }
+
     // ---- Cara data stok disimpan di Firebase ----
-    // Setiap produk punya:  varian: [ { ukuran: "34B", stok: 2 }, { ukuran: "36B", stok: 1 } ]
+    // Setiap produk punya:  varian: [ { ukuran: "34B", warna: "Hitam", stok: 2 }, { ukuran: "34B", warna: "Nude", stok: 1 } ]
     //                       stok:   3   (jumlah semua ukuran, dipakai web utama untuk tanda "Habis")
 
     // Ambil daftar ukuran sebuah produk.
@@ -222,7 +259,7 @@
 
     // Salinan daftar ukuran yang aman diubah-ubah
     function salinVarian(p) {
-      return ambilVarian(p).map((u) => ({ ukuran: u.ukuran, stok: Number(u.stok) || 0 }));
+      return ambilVarian(p).map((u) => ({ ukuran: u.ukuran, warna: u.warna || "", stok: Number(u.stok) || 0 }));
     }
 
     function totalStok(varian) {
@@ -234,6 +271,7 @@
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
+        document.getElementById("info-user").textContent = "Login sebagai: " + user.email;
         bagianLogin.classList.add("hidden");
         bagianPanel.classList.remove("hidden");
         btnKeluar.classList.remove("hidden");
@@ -274,11 +312,12 @@
     // ============ 2. FORM TAMBAH PRODUK ============
 
     // Baris isian ukuran + jumlah di form
-    function tambahBarisForm(ukuran = "", stok = 1) {
+    function tambahBarisForm(ukuran = "", warna = "", stok = 1) {
       const baris = document.createElement("div");
       baris.className = "baris-form";
       baris.innerHTML = `
         <input type="text" class="f-ukuran" list="saran-ukuran" placeholder="Ukuran, mis. 34B" value="${aman(ukuran)}">
+        <input type="text" class="f-warna" list="saran-warna" placeholder="Warna" value="${aman(warna)}">
         <input type="number" class="f-stok" min="0" inputmode="numeric" value="${stok}" aria-label="Jumlah stok">
         <button type="button" class="btn-x" aria-label="Hapus baris">×</button>
       `;
@@ -322,11 +361,14 @@
       const varian = [];
       barisFormEl.querySelectorAll(".baris-form").forEach((baris) => {
         const ukuran = baris.querySelector(".f-ukuran").value.trim();
+        const warna = baris.querySelector(".f-warna").value.trim();
         const stok = Math.max(0, Math.floor(Number(baris.querySelector(".f-stok").value) || 0));
         if (!ukuran) return;
-        const sudahAda = varian.find((u) => u.ukuran.toLowerCase() === ukuran.toLowerCase());
+        // Ukuran DAN warna yang sama digabung jadi satu baris
+        const sudahAda = varian.find((u) =>
+          u.ukuran.toLowerCase() === ukuran.toLowerCase() && u.warna.toLowerCase() === warna.toLowerCase());
         if (sudahAda) sudahAda.stok += stok;
-        else varian.push({ ukuran, stok });
+        else varian.push({ ukuran, warna, stok });
       });
 
       if (varian.length === 0) {
@@ -366,7 +408,7 @@
         muatProdukAdmin();
       } catch (error) {
         console.error("Gagal simpan:", error);
-        alert("Gagal menyimpan produk. Pastikan jaringan lancar dan kamu sudah login!");
+        alert(pesanError(error));
       } finally {
         btnSimpan.innerText = "+ Simpan Produk";
         btnSimpan.disabled = false;
@@ -416,7 +458,7 @@
         varian.forEach((u, i) => {
           barisUkuran += `
             <div class="baris-ukuran" data-idx="${i}">
-              <span class="nama-ukuran">${aman(u.ukuran)}</span>
+              <span class="nama-ukuran">${aman(u.ukuran)}${u.warna ? ` <span class="warna">${aman(u.warna)}</span>` : ""}</span>
               <div class="stok-kontrol">
                 <button class="btn-stok btn-kurang" aria-label="Kurangi stok (terjual 1)">−</button>
                 <input type="number" class="input-stok" min="0" inputmode="numeric" value="${Number(u.stok) || 0}">
@@ -451,6 +493,7 @@
 
             <div class="tambah-ukuran">
               <input type="text" class="input-ukuran-baru" list="saran-ukuran" placeholder="Ukuran baru, mis. 36B">
+              <input type="text" class="input-warna-baru" list="saran-warna" placeholder="Warna">
               <input type="number" class="jumlah-ukuran-baru" min="0" inputmode="numeric" value="1" aria-label="Jumlah">
               <button class="btn btn-pink btn-tambah-ukuran">+ Tambah</button>
             </div>
@@ -481,7 +524,7 @@
         console.error("Gagal simpan stok:", error);
         p.varian = lama.varian;
         p.stok = lama.stok;
-        alert("Stok gagal disimpan. Cek internet lalu coba lagi.");
+        alert("Stok gagal disimpan. " + pesanError(error));
         tampilkanDaftar();
         return false;
       }
@@ -512,7 +555,7 @@
       // Tombol × (hapus satu ukuran)
       if (e.target.closest(".btn-hapus-ukuran") && baris) {
         const varian = salinVarian(p);
-        if (!confirm(`Hapus ukuran ${varian[idx].ukuran}?`)) return;
+        if (!confirm(`Hapus ${varian[idx].ukuran} ${varian[idx].warna}?`)) return;
         varian.splice(idx, 1);
         if (await simpanVarian(p, varian, kartu)) tampilkanDaftar();
         return;
@@ -523,6 +566,7 @@
         const inputUkuran = kartu.querySelector(".input-ukuran-baru");
         const inputJumlah = kartu.querySelector(".jumlah-ukuran-baru");
         const nama = inputUkuran.value.trim();
+        const warna = kartu.querySelector(".input-warna-baru").value.trim();
         const jumlah = Math.max(0, Math.floor(Number(inputJumlah.value) || 0));
 
         if (!nama) {
@@ -532,9 +576,10 @@
         }
 
         const varian = salinVarian(p);
-        const sudahAda = varian.find((u) => u.ukuran.toLowerCase() === nama.toLowerCase());
-        if (sudahAda) sudahAda.stok += jumlah;     // ukuran sama: jumlahnya ditambahkan
-        else varian.push({ ukuran: nama, stok: jumlah });
+        const sudahAda = varian.find((u) =>
+          u.ukuran.toLowerCase() === nama.toLowerCase() && u.warna.toLowerCase() === warna.toLowerCase());
+        if (sudahAda) sudahAda.stok += jumlah;     // ukuran & warna sama: jumlahnya ditambahkan
+        else varian.push({ ukuran: nama, warna, stok: jumlah });
 
         if (await simpanVarian(p, varian, kartu)) tampilkanDaftar();
         return;

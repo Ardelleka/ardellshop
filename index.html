@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ardell Shop Lawang - Toko Pakaian Dalam Wanita, Bra, CD &amp; Korset</title>
   <!-- Deskripsi ini yang tampil di hasil pencarian Google -->
-  <meta name="description" content="Ardell Shop, toko pakaian dalam wanita di Lawang, Malang. Katalog bra, celana dalam, dan korset nyaman dengan harga terjangkau. Order via WhatsApp atau Shopee.">
+  <meta name="description" content="Ardell Shop, toko pakaian dalam wanita Termuah Di Malang. Katalog bra, celana dalam, dan korset nyaman dengan harga terjangkau. Order via WhatsApp atau Shopee.">
   <link rel="canonical" href="https://ardellunderwear.netlify.app/">
 
   <!-- Satu-satunya file CSS: style.css -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 
   <!-- Data toko untuk Google (tidak terlihat di halaman).
        Isinya menghubungkan web ini dengan Instagram dan Shopee yang sudah ada. -->
@@ -18,7 +18,7 @@
     "@context": "https://schema.org",
     "@type": "ClothingStore",
     "name": "Ardell Shop",
-    "description": "Toko pakaian dalam wanita di Lawang, Malang: bra, celana dalam, dan korset.",
+    "description": "Toko pakaian dalam wanita termurah di Lawang, Malang: bra, celana dalam, dan korset.",
     "url": "https://ardellunderwear.netlify.app/",
     "telephone": "+6281555604978",
     "address": {
@@ -148,7 +148,10 @@
       if (!Array.isArray(data.varian)) return "";
       const ada = data.varian.filter((v) => Number(v.stok) > 0);
       if (ada.length === 0) return "";
-      const chip = ada.map((v) => `<span class="chip-ukuran">${aman(v.ukuran)}</span>`).join("");
+      const chip = ada.map((v) => {
+        const teks = v.warna ? `${v.ukuran} · ${v.warna}` : v.ukuran;
+        return `<span class="chip-ukuran">${aman(teks)}</span>`;
+      }).join("");
       return `<div class="ukuran-tersedia">${chip}</div>`;
     }
 

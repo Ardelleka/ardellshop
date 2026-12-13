@@ -490,6 +490,7 @@ a {
 /* Baris untuk menambah ukuran baru */
 .tambah-ukuran {
   display: flex;
+  flex-wrap: wrap;                  /* di HP yang sempit, tombol turun ke baris bawah */
   gap: 0.5rem;
 }
 .tambah-ukuran input {
@@ -500,8 +501,9 @@ a {
   font-size: 0.875rem;
   background: var(--putih);
 }
-.tambah-ukuran .input-ukuran-baru {
-  flex: 1;
+.tambah-ukuran .input-ukuran-baru,
+.tambah-ukuran .input-warna-baru {
+  flex: 1 1 6rem;
 }
 .tambah-ukuran .jumlah-ukuran-baru {
   width: 4rem;
@@ -523,8 +525,9 @@ a {
   align-items: center;
   gap: 0.5rem;
 }
-.baris-form .f-ukuran {
-  flex: 1;
+.baris-form .f-ukuran,
+.baris-form .f-warna {
+  flex: 1 1 4.5rem;
   min-width: 0;
 }
 .baris-form .f-stok {
@@ -554,6 +557,21 @@ a {
   font-size: 0.7rem;
   color: var(--teks-abu);
   margin-top: 0.25rem;
+}
+
+/* Warna di samping ukuran (daftar stok admin) dan email yang sedang login */
+.warna {
+  background: var(--pink-muda);
+  color: var(--pink-gelap);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  margin-left: 0.25rem;
+}
+.info-user {
+  font-size: 0.7rem;
+  color: #cbd5e1;
 }
 .stok-kontrol {
   display: flex;
